@@ -11,6 +11,7 @@ import MenuManager from './components/MenuManager';
 import PinModal from './components/PinModal';
 import HeldOrdersModal from './components/HeldOrdersModal';
 import EndDayReport from './components/EndDayReport';
+import TurboGranny from './components/TurboGranny';
 import { INITIAL_MENU, STORE_INFO } from './data/menu';
 import { 
   getStoredOrders, 
@@ -79,6 +80,7 @@ export default function App() {
   const [activeReceiptOrder, setActiveReceiptOrder] = useState(null);
   const [isHeldModalOpen, setIsHeldModalOpen] = useState(false);
   const [isEndDayOpen, setIsEndDayOpen] = useState(false);
+  const [showTurboGrannyModal, setShowTurboGrannyModal] = useState(false);
 
   // Persist Menu
   const handleUpdateMenu = (newMenu) => {
@@ -252,6 +254,7 @@ export default function App() {
         onOpenOwnerPin={() => setShowPinModal(true)}
         isOwnerUnlocked={isOwnerUnlocked}
         cashierName={cashierName}
+        onOpenTurboGranny={() => setShowTurboGrannyModal(true)}
       />
 
       {/* Main Workspace Area (Responsive for iPad portrait & landscape) */}
@@ -405,6 +408,47 @@ export default function App() {
             setCurrentTab('owner');
           }}
         />
+      )}
+
+      {/* Turbo Granny Interactive Modal / Mascot Popup */}
+      {showTurboGrannyModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="bg-[#FAF7F2] border-2 border-[#8D5B4C] rounded-3xl p-5 max-w-sm w-full shadow-2xl relative text-center">
+            {/* Close button */}
+            <button
+              onClick={() => setShowTurboGrannyModal(false)}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#EFE6DC] hover:bg-[#E2D5C7] text-[#4A3226] font-bold flex items-center justify-center transition-colors"
+            >
+              ✕
+            </button>
+
+            <div className="flex items-center justify-center gap-1.5 mb-1">
+              <span className="text-xl">👵💨</span>
+              <h3 className="font-extrabold text-lg text-[#2F1C15] font-serif">Turbo Granny</h3>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-extrabold uppercase">
+                100 km/h
+              </span>
+            </div>
+            <p className="text-xs text-[#7A6253] mb-4">
+              The fastest Yokai in Café BOOM! Tap to hear her or toggle between swinging her legs and turbo running!
+            </p>
+
+            <div className="bg-white rounded-2xl p-4 border border-[#E8DFD5] shadow-inner mb-4 flex justify-center">
+              <TurboGranny defaultMode="sitting" />
+            </div>
+
+            <p className="text-[11px] text-[#A68F81] italic">
+              "Life happens, coffee helps!"
+            </p>
+
+            <button
+              onClick={() => setShowTurboGrannyModal(false)}
+              className="mt-4 w-full py-2.5 rounded-xl bg-[#3E2419] hover:bg-[#2C1912] text-amber-100 font-bold text-xs transition-colors shadow-md"
+            >
+              Back to POS
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

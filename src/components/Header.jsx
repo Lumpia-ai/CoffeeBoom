@@ -21,7 +21,8 @@ export default function Header({
   onOpenHeldOrders, 
   onOpenOwnerPin,
   isOwnerUnlocked,
-  cashierName
+  cashierName,
+  onOpenTurboGranny
 }) {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -158,6 +159,16 @@ export default function Header({
             <User className="w-3 h-3 text-[#C4A999]" />
             <span>Cashier: <strong className="text-white">{cashierName}</strong></span>
           </div>
+
+          {/* Turbo Granny Mascot Button */}
+          <button
+            onClick={onOpenTurboGranny}
+            className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#3E2419] border border-[#8D5B4C]/60 text-amber-200 text-xs font-bold hover:bg-[#4E3125] transition-all active:scale-95 shadow-xs"
+            title="Turbo Granny (Sitting or Running 100 km/h)"
+          >
+            <span>👵💨</span>
+            <span className="hidden md:inline text-[11px]">Turbo Granny</span>
+          </button>
 
           {/* Clock Widget */}
           <div className="hidden lg:flex flex-col items-end px-2.5 py-0.5 bg-[#1A0E0A]/70 rounded-lg border border-[#3D281F]/70 text-right">

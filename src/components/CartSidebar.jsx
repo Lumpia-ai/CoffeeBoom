@@ -12,6 +12,7 @@ import {
   Coffee
 } from 'lucide-react';
 import { sound } from '../utils/audio';
+import TurboGranny from './TurboGranny';
 
 export default function CartSidebar({
   cart,
@@ -85,13 +86,13 @@ export default function CartSidebar({
       {/* Cart Items List - Scrollable within Available Vertical Space */}
       <div className="flex-1 min-h-0 overflow-y-auto p-2 sm:p-2.5 space-y-1.5">
         {cart.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-4 text-[#9E8779]">
-            <div className="w-12 h-12 rounded-xl bg-[#F4ECE3] flex items-center justify-center mb-2">
-              <Coffee className="w-6 h-6 text-[#B8A394]" />
+          <div className="h-full flex flex-col items-center justify-center text-center p-2 text-[#9E8779]">
+            <div className="py-2">
+              <TurboGranny defaultMode="sitting" />
             </div>
-            <p className="font-bold text-xs text-[#5C453A]">Order is empty</p>
-            <p className="text-[10px] text-[#A89588] mt-0.5 max-w-[170px]">
-              Tap drinks from the menu to add to order.
+            <p className="font-bold text-xs text-[#5C453A] mt-1">Order is empty</p>
+            <p className="text-[10px] text-[#A89588] mt-0.5 max-w-[190px]">
+              Turbo Granny is waiting! Tap drinks from the menu to add to order.
             </p>
           </div>
         ) : (
