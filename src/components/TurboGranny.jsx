@@ -2,21 +2,23 @@ import React, { useState, useEffect } from 'react';
 import { sound } from '../utils/audio';
 
 const QUOTES = [
-  "Gahahahaha! 100 km/h coffee delivery! Outta my way!",
-  "Swinging my legs while waiting for Camz to brew!",
-  "千万両 (10 Million Ryō)! Stop staring at my coin, brat!",
-  "Life happens, coffee helps! Don't slack off, Camz!",
-  "I'm Turbo Granny! Can your caffeine keep up with 100 km/h?",
-  "Buzzer ready! Go get your Caramel Macchiato!"
+  "Welcome to Café BOOM! Nya~ ☕",
+  "One Caramel Macchiato coming right up!",
+  "Life happens, coffee helps! Nya~",
+  "Order up! Don't forget your buzzer!",
+  "Extra shot? You got it, boss! ☕",
+  "Camz is the best barista! ...After me, nya~",
+  "Lucky coffee, lucky day! 🍀",
+  "千万両 worth of flavor in every cup!",
 ];
 
-export default function TurboGranny({ defaultMode = 'sitting' }) {
+export default function TurboGranny({ defaultMode = 'idle' }) {
   const [mode, setMode] = useState(defaultMode);
   const [showQuote, setShowQuote] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [isMinimized, setIsMinimized] = useState(false);
 
-  const handleClickGranny = () => {
+  const handleClickCat = () => {
     sound.playTap();
     setQuoteIndex((prev) => (prev + 1) % QUOTES.length);
     setShowQuote(true);
@@ -35,8 +37,8 @@ export default function TurboGranny({ defaultMode = 'sitting' }) {
         onClick={() => { sound.playTap(); setIsMinimized(false); }}
         className="fixed bottom-2 left-2 z-30 bg-[#26150F] text-amber-300 text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg border border-amber-500/50 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
       >
-        <span>🐱💨</span>
-        <span>Turbo Granny</span>
+        <span>🐱☕</span>
+        <span>Lucky Cat</span>
       </button>
     );
   }
@@ -44,116 +46,102 @@ export default function TurboGranny({ defaultMode = 'sitting' }) {
   return (
     <div className="relative select-none flex flex-col items-center">
       <style>{`
-        /* ========== SITTING: BOUNCY BODY + SWINGING LEGS ========== */
-        @keyframes tgSitBody {
-          0%, 100% { transform: translateY(0px) rotate(0deg) scaleY(1); }
-          15% { transform: translateY(-5px) rotate(-2.5deg) scaleY(1.02); }
-          35% { transform: translateY(2px) rotate(1.5deg) scaleY(0.98); }
-          55% { transform: translateY(-4px) rotate(-1.5deg) scaleY(1.01); }
-          75% { transform: translateY(1px) rotate(2deg) scaleY(0.99); }
+        /* ========== IDLE: SITTING WITH BECKONING PAW ========== */
+        @keyframes lcIdleBody {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-2px); }
         }
-        @keyframes tgSitLegL {
-          0%, 100% { transform: rotate(-28deg) translateY(0px); }
-          50% { transform: rotate(32deg) translateY(3px); }
+        @keyframes lcBeckonPaw {
+          0%, 30%, 100% { transform: rotate(0deg); }
+          10% { transform: rotate(-25deg); }
+          20% { transform: rotate(5deg); }
         }
-        @keyframes tgSitLegR {
-          0%, 100% { transform: rotate(30deg) translateY(2px); }
-          50% { transform: rotate(-26deg) translateY(0px); }
-        }
-        @keyframes tgSitEyeBlink {
+        @keyframes lcIdleBlink {
           0%, 42%, 48%, 100% { transform: scaleY(1); }
-          45% { transform: scaleY(0.08); }
+          45% { transform: scaleY(0.05); }
         }
-        @keyframes tgSitTailWag {
-          0%, 100% { transform: rotate(-8deg); }
-          50% { transform: rotate(12deg); }
+        @keyframes lcTailSway {
+          0%, 100% { transform: rotate(-10deg); }
+          50% { transform: rotate(15deg); }
         }
-        @keyframes tgSitCoinSwing {
-          0%, 100% { transform: rotate(-4deg); }
-          50% { transform: rotate(4deg); }
+        @keyframes lcCoffeeSteam {
+          0% { transform: translateY(0px) scale(1); opacity: 0.6; }
+          50% { transform: translateY(-8px) scale(1.3); opacity: 0.25; }
+          100% { transform: translateY(-16px) scale(0.7); opacity: 0; }
         }
-        @keyframes tgSitBellShine {
-          0%, 80%, 100% { opacity: 0; }
-          85% { opacity: 0.9; }
-          90% { opacity: 0; }
+        @keyframes lcEarTwitch {
+          0%, 85%, 100% { transform: rotate(0deg); }
+          88% { transform: rotate(-6deg); }
+          92% { transform: rotate(2deg); }
         }
-        .tg-sit-body { animation: tgSitBody 2s ease-in-out infinite; }
-        .tg-sit-leg-l { transform-origin: 50% 0%; animation: tgSitLegL 1s ease-in-out infinite; }
-        .tg-sit-leg-r { transform-origin: 50% 0%; animation: tgSitLegR 1s ease-in-out infinite; }
-        .tg-sit-blink { transform-origin: center; animation: tgSitEyeBlink 4s ease-in-out infinite; }
-        .tg-sit-tail { transform-origin: 85% 50%; animation: tgSitTailWag 1.5s ease-in-out infinite; }
-        .tg-sit-coin { transform-origin: 50% 0%; animation: tgSitCoinSwing 2.5s ease-in-out infinite; }
-        .tg-sit-bell-shine { animation: tgSitBellShine 3s ease-in-out infinite; }
+        @keyframes lcBellSwing {
+          0%, 100% { transform: rotate(0deg); }
+          25% { transform: rotate(8deg); }
+          75% { transform: rotate(-8deg); }
+        }
+        .lc-idle-body { animation: lcIdleBody 2.5s ease-in-out infinite; }
+        .lc-beckon-paw { transform-origin: 85px 70px; animation: lcBeckonPaw 1.8s ease-in-out infinite; }
+        .lc-idle-blink { transform-origin: center; animation: lcIdleBlink 3.5s ease-in-out infinite; }
+        .lc-tail-sway { transform-origin: 30px 110px; animation: lcTailSway 1.4s ease-in-out infinite; }
+        .lc-ear-l { transform-origin: 55px 30px; animation: lcEarTwitch 5s ease-in-out infinite; }
+        .lc-ear-r { transform-origin: 75px 30px; animation: lcEarTwitch 5s ease-in-out infinite 2.5s; }
+        .lc-steam-1 { animation: lcCoffeeSteam 1.5s ease-out infinite; }
+        .lc-steam-2 { animation: lcCoffeeSteam 1.5s ease-out infinite 0.5s; }
+        .lc-steam-3 { animation: lcCoffeeSteam 1.5s ease-out infinite 1s; }
+        .lc-bell-swing { transform-origin: center top; animation: lcBellSwing 2s ease-in-out infinite; }
 
-        /* ========== SPRINT: INTENSE SHAKING + SPEED EFFECTS ========== */
-        @keyframes tgSprintShake {
-          0% { transform: translateX(0px) translateY(0px) rotate(0deg); }
-          10% { transform: translateX(3px) translateY(-2px) rotate(-1.5deg); }
-          20% { transform: translateX(-2px) translateY(1px) rotate(1deg); }
-          30% { transform: translateX(2px) translateY(-3px) rotate(-2deg); }
-          40% { transform: translateX(-1px) translateY(2px) rotate(1.5deg); }
-          50% { transform: translateX(3px) translateY(-1px) rotate(-1deg); }
-          60% { transform: translateX(-3px) translateY(-2px) rotate(2deg); }
-          70% { transform: translateX(1px) translateY(1px) rotate(-1.5deg); }
-          80% { transform: translateX(-2px) translateY(-3px) rotate(1deg); }
-          90% { transform: translateX(2px) translateY(0px) rotate(-0.5deg); }
-          100% { transform: translateX(0px) translateY(0px) rotate(0deg); }
+        /* ========== SERVE: BOUNCY HOP WITH BIG CUP ========== */
+        @keyframes lcServeHop {
+          0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
+          20% { transform: translateY(3px) scaleY(0.92) scaleX(1.06); }
+          40% { transform: translateY(-18px) scaleY(1.06) scaleX(0.96); }
+          55% { transform: translateY(-20px) scaleY(1.03) scaleX(0.98); }
+          70% { transform: translateY(2px) scaleY(0.95) scaleX(1.03); }
+          85% { transform: translateY(-2px) scaleY(1.01) scaleX(0.99); }
         }
-        @keyframes tgSprintLine {
-          0% { transform: translateX(30px) scaleX(0.3); opacity: 0; }
-          30% { opacity: 1; transform: translateX(0px) scaleX(1); }
-          100% { transform: translateX(-60px) scaleX(1.5); opacity: 0; }
+        @keyframes lcServeCup {
+          0%, 20% { transform: translateY(0px) rotate(0deg); }
+          40% { transform: translateY(-22px) rotate(-8deg); }
+          55% { transform: translateY(-24px) rotate(5deg); }
+          70% { transform: translateY(0px) rotate(-3deg); }
+          85%, 100% { transform: translateY(0px) rotate(0deg); }
         }
-        @keyframes tgSprintDust {
-          0% { transform: scale(0.2) translate(0px, 0px); opacity: 1; }
-          50% { opacity: 0.6; }
-          100% { transform: scale(2) translate(-40px, -15px); opacity: 0; }
+        @keyframes lcServeSparkle {
+          0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+          40%, 60% { transform: scale(1) rotate(180deg); opacity: 1; }
+          80% { transform: scale(0.5) rotate(360deg); opacity: 0; }
         }
-        @keyframes tgSprintGlow {
-          0%, 100% { box-shadow: 0 0 8px 2px rgba(245,158,11,0.3); }
-          50% { box-shadow: 0 0 20px 6px rgba(245,158,11,0.6); }
-        }
-        @keyframes tgSprintLegBlur {
-          0% { transform: rotate(-40deg) scaleX(0.9); }
-          25% { transform: rotate(35deg) scaleX(1.1); }
-          50% { transform: rotate(-38deg) scaleX(0.95); }
-          75% { transform: rotate(32deg) scaleX(1.05); }
-          100% { transform: rotate(-40deg) scaleX(0.9); }
-        }
-        @keyframes tgSprintSweat {
-          0% { transform: translateY(0px) translateX(0px) scale(1); opacity: 1; }
-          100% { transform: translateY(-18px) translateX(-12px) scale(0.4); opacity: 0; }
-        }
-        .tg-sprint-shake { animation: tgSprintShake 0.12s linear infinite; }
-        .tg-sprint-line-1 { animation: tgSprintLine 0.35s linear infinite; }
-        .tg-sprint-line-2 { animation: tgSprintLine 0.28s linear infinite 0.08s; }
-        .tg-sprint-line-3 { animation: tgSprintLine 0.32s linear infinite 0.16s; }
-        .tg-sprint-line-4 { animation: tgSprintLine 0.3s linear infinite 0.22s; }
-        .tg-sprint-line-5 { animation: tgSprintLine 0.4s linear infinite 0.05s; }
-        .tg-sprint-dust-1 { animation: tgSprintDust 0.4s ease-out infinite; }
-        .tg-sprint-dust-2 { animation: tgSprintDust 0.35s ease-out infinite 0.12s; }
-        .tg-sprint-dust-3 { animation: tgSprintDust 0.45s ease-out infinite 0.22s; }
-        .tg-sprint-glow { animation: tgSprintGlow 0.3s ease-in-out infinite; }
-        .tg-sprint-legs { transform-origin: center; animation: tgSprintLegBlur 0.06s linear infinite; }
-        .tg-sprint-sweat-1 { animation: tgSprintSweat 0.6s ease-out infinite; }
-        .tg-sprint-sweat-2 { animation: tgSprintSweat 0.6s ease-out infinite 0.3s; }
+        .lc-serve-hop { animation: lcServeHop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        .lc-serve-cup { transform-origin: center bottom; animation: lcServeCup 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+        .lc-serve-sparkle-1 { animation: lcServeSparkle 1.2s ease-in-out infinite; }
+        .lc-serve-sparkle-2 { animation: lcServeSparkle 1.2s ease-in-out infinite 0.3s; }
+        .lc-serve-sparkle-3 { animation: lcServeSparkle 1.2s ease-in-out infinite 0.6s; }
 
-        /* ========== PEEK: DRAMATIC IN-OUT PEEK CYCLE ========== */
-        @keyframes tgPeekCycle {
-          0%, 10% { transform: translateX(-40px) rotate(-5deg); }
-          20%, 25% { transform: translateX(0px) rotate(0deg); }
-          30%, 35% { transform: translateX(6px) rotate(3deg); }
-          40%, 55% { transform: translateX(0px) rotate(0deg); }
-          60% { transform: translateX(4px) rotate(2deg); }
-          65%, 70% { transform: translateX(0px) rotate(0deg); }
-          80%, 100% { transform: translateX(-40px) rotate(-5deg); }
+        /* ========== SLEEPY: DOZING OFF WITH ZZZ ========== */
+        @keyframes lcSleepyBody {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(2px) rotate(2deg); }
         }
-        @keyframes tgPeekEyeGlint {
-          0%, 60%, 100% { opacity: 0; }
-          65%, 68% { opacity: 1; }
+        @keyframes lcSleepyHead {
+          0%, 100% { transform: rotate(0deg); }
+          30% { transform: rotate(5deg); }
+          60% { transform: rotate(-3deg); }
         }
-        .tg-peek-cycle { animation: tgPeekCycle 4s ease-in-out infinite; }
-        .tg-peek-eye-glint { animation: tgPeekEyeGlint 4s ease-in-out infinite; }
+        @keyframes lcZzz {
+          0% { transform: translate(0px, 0px) scale(0.5) rotate(-5deg); opacity: 0; }
+          20% { opacity: 1; }
+          100% { transform: translate(15px, -30px) scale(1.2) rotate(10deg); opacity: 0; }
+        }
+        @keyframes lcSleepyBreath {
+          0%, 100% { transform: scaleY(1) scaleX(1); }
+          50% { transform: scaleY(1.03) scaleX(1.02); }
+        }
+        .lc-sleepy-body { transform-origin: center bottom; animation: lcSleepyBody 3s ease-in-out infinite; }
+        .lc-sleepy-head { transform-origin: center bottom; animation: lcSleepyHead 3s ease-in-out infinite; }
+        .lc-zzz-1 { animation: lcZzz 2s ease-out infinite; }
+        .lc-zzz-2 { animation: lcZzz 2s ease-out infinite 0.7s; }
+        .lc-zzz-3 { animation: lcZzz 2s ease-out infinite 1.4s; }
+        .lc-sleepy-breath { transform-origin: center; animation: lcSleepyBreath 2s ease-in-out infinite; }
       `}</style>
 
       {/* Speech Bubble */}
@@ -169,14 +157,14 @@ export default function TurboGranny({ defaultMode = 'sitting' }) {
       <div className="flex items-center justify-between w-full max-w-[200px] mb-1 px-1">
         <div className="flex items-center gap-1 py-0.5">
           {[
-            { id: 'sitting', label: '🪑 Swing', active: 'bg-[#3E2419] text-amber-200 border-[#694332]' },
-            { id: 'sprint', label: '⚡ 100km/h', active: 'bg-amber-600 text-white border-amber-700 animate-pulse' },
-            { id: 'peek', label: '👀 Peek', active: 'bg-emerald-700 text-white border-emerald-800' },
+            { id: 'idle', label: '🐱 Chillin', active: 'bg-[#3E2419] text-amber-200 border-[#694332]' },
+            { id: 'serve', label: '☕ Serve!', active: 'bg-amber-600 text-white border-amber-700' },
+            { id: 'sleepy', label: '😴 Sleepy', active: 'bg-indigo-700 text-white border-indigo-800' },
           ].map(btn => (
             <button
               key={btn.id}
               onClick={() => { sound.playTap(); setMode(btn.id); }}
-              className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-md transition-all whitespace-nowrap shadow-2xs border ${
+              className={`text-[9px] font-extrabold px-2 py-0.5 rounded-md transition-all whitespace-nowrap shadow-2xs border ${
                 mode === btn.id ? btn.active : 'bg-[#EFE8DF] text-[#63483A] border-[#D9CEBF] hover:bg-[#E5DBCF]'
               }`}
             >
@@ -188,284 +176,300 @@ export default function TurboGranny({ defaultMode = 'sitting' }) {
       </div>
 
       {/* Character Stage */}
-      <div onClick={handleClickGranny} className="cursor-pointer relative flex items-end justify-center p-1 group">
+      <div onClick={handleClickCat} className="cursor-pointer relative flex items-end justify-center p-1 group">
 
         {/* ==========================================
-            1. SITTING ON LEDGE - BOUNCY ANIME STYLE
+            1. IDLE - MANEKI NEKO LUCKY CAT SITTING
            ========================================== */}
-        {mode === 'sitting' && (
+        {mode === 'idle' && (
           <div className="relative w-36 h-40 flex items-end justify-center">
-            <svg viewBox="0 0 140 160" className="w-36 h-40 overflow-visible filter drop-shadow-md">
-              {/* Counter Ledge */}
-              <rect x="12" y="92" width="116" height="10" rx="5" fill="#CBB6A4" stroke="#9E8775" strokeWidth="1.2" />
-              <rect x="20" y="102" width="100" height="3" fill="#A89280" opacity="0.5" rx="1.5" />
+            <svg viewBox="0 0 130 150" className="w-36 h-40 overflow-visible filter drop-shadow-md">
+              {/* Floor / counter */}
+              <rect x="10" y="118" width="110" height="10" rx="5" fill="#CBB6A4" stroke="#9E8775" strokeWidth="1" />
 
-              {/* === Swinging Legs === */}
-              {/* Left Leg */}
-              <g className="tg-sit-leg-l" style={{ transformOrigin: '52px 90px' }}>
-                <path d="M 48 90 L 44 118 Q 46 126 55 126 Q 62 125 60 118 L 57 90 Z" fill="#F5F0EA" stroke="#2B1E19" strokeWidth="1.8" strokeLinejoin="round" />
-                <ellipse cx="52" cy="123" rx="6" ry="4" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1" />
-                <circle cx="49" cy="122" r="1.2" fill="#F472B6" /><circle cx="52.5" cy="121" r="1.2" fill="#F472B6" /><circle cx="56" cy="122" r="1.2" fill="#F472B6" />
-                <ellipse cx="52.5" cy="124.5" rx="2.8" ry="1.8" fill="#F472B6" />
-              </g>
-              {/* Right Leg */}
-              <g className="tg-sit-leg-r" style={{ transformOrigin: '76px 90px' }}>
-                <path d="M 72 90 L 70 120 Q 72 128 81 128 Q 88 127 86 120 L 83 90 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" strokeLinejoin="round" />
-                <ellipse cx="78" cy="124" rx="6.5" ry="4.5" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1" />
-                <circle cx="74.5" cy="123" r="1.3" fill="#F472B6" /><circle cx="78" cy="122" r="1.3" fill="#F472B6" /><circle cx="81.5" cy="123" r="1.3" fill="#F472B6" />
-                <ellipse cx="78" cy="125.8" rx="3" ry="1.9" fill="#F472B6" />
-              </g>
-
-              {/* === Body (Bouncy Bob) === */}
-              <g className="tg-sit-body" style={{ transformOrigin: '68px 70px' }}>
-                {/* Tail */}
-                <g className="tg-sit-tail" style={{ transformOrigin: '34px 80px' }}>
-                  <circle cx="32" cy="78" r="9" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1.8" />
-                  <path d="M 30 76 Q 33 74 36 77" stroke="#D1C4B8" strokeWidth="1.3" fill="none" />
+              <g className="lc-idle-body" style={{ transformOrigin: '65px 100px' }}>
+                {/* Tail - white with sway */}
+                <g className="lc-tail-sway">
+                  <path d="M 32 108 Q 20 98 18 82 Q 16 68 24 62 Q 30 58 31 68 Q 32 78 34 92 Q 35 102 36 108" fill="#FAFAF9" stroke="#B0B0A8" strokeWidth="1.8" strokeLinecap="round" />
                 </g>
 
-                {/* Body */}
-                <path d="M 38 78 C 36 90 46 95 68 95 C 90 95 98 90 96 76 C 94 62 86 54 68 54 C 52 54 40 62 38 78 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" />
+                {/* Body - white round */}
+                <ellipse cx="65" cy="98" rx="30" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
+                {/* Body shading */}
+                <ellipse cx="65" cy="102" rx="20" ry="16" fill="#F5F5F0" />
 
-                {/* Arms */}
-                <path d="M 44 64 Q 34 76 40 84" stroke="#2B1E19" strokeWidth="6.5" strokeLinecap="round" fill="none" />
-                <path d="M 44 64 Q 34 76 40 84" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-                <path d="M 90 64 Q 100 76 94 84" stroke="#2B1E19" strokeWidth="6.5" strokeLinecap="round" fill="none" />
-                <path d="M 90 64 Q 100 76 94 84" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                {/* Red collar */}
+                <path d="M 42 82 Q 65 88 88 82" stroke="#DC2626" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 42 82 Q 65 88 88 82" stroke="#EF4444" strokeWidth="2.5" fill="none" strokeLinecap="round" />
 
-                {/* Collar, bib, bell */}
-                <path d="M 48 53 Q 68 58 88 53" stroke="#DC2626" strokeWidth="5" strokeLinecap="round" fill="none" />
-                <path d="M 54 56 Q 68 63 82 56 Q 68 60 54 56 Z" fill="#16A34A" stroke="#15803D" strokeWidth="1" />
-                <circle cx="68" cy="59" r="6" fill="#FBBF24" stroke="#D97706" strokeWidth="1.5" />
-                <line x1="64" y1="59" x2="72" y2="59" stroke="#92400E" strokeWidth="1.1" />
-                <circle cx="68" cy="61.5" r="1.3" fill="#78350F" />
-                {/* Bell shine sparkle */}
-                <ellipse cx="65" cy="56.5" rx="2" ry="1" fill="white" opacity="0.7" className="tg-sit-bell-shine" />
-
-                {/* Gold Koban Coin */}
-                <g className="tg-sit-coin" style={{ transformOrigin: '68px 58px' }}>
-                  <ellipse cx="68" cy="76" rx="14.5" ry="18" fill="#FBBF24" stroke="#B45309" strokeWidth="1.8" />
-                  <ellipse cx="68" cy="76" rx="12.5" ry="16" fill="none" stroke="#D97706" strokeWidth="0.8" opacity="0.5" />
-                  <text x="68" y="70" textAnchor="middle" fill="#1C1917" fontSize="7" fontWeight="900">千</text>
-                  <text x="68" y="78.5" textAnchor="middle" fill="#1C1917" fontSize="7" fontWeight="900">万</text>
-                  <text x="68" y="87" textAnchor="middle" fill="#1C1917" fontSize="7" fontWeight="900">両</text>
+                {/* Gold bell on collar */}
+                <g className="lc-bell-swing" style={{ transformOrigin: '65px 86px' }}>
+                  <circle cx="65" cy="90" r="4.5" fill="#FBBF24" stroke="#B45309" strokeWidth="1.2" />
+                  <circle cx="65" cy="90" r="3" fill="#FCD34D" />
+                  <ellipse cx="65" cy="90" rx="3" ry="0.6" fill="#B45309" opacity="0.5" />
+                  <line x1="65" y1="90.5" x2="65" y2="94" stroke="#92400E" strokeWidth="0.8" />
                 </g>
+
+                {/* Koban coin plate - "BOOM" themed */}
+                <ellipse cx="65" cy="104" rx="12" ry="9" fill="#FBBF24" stroke="#92400E" strokeWidth="1.5" />
+                <ellipse cx="65" cy="104" rx="10" ry="7.5" fill="#FCD34D" />
+                {/* BOOM text on koban */}
+                <text x="65" y="103" textAnchor="middle" fontSize="6" fontWeight="900" fill="#92400E" fontFamily="sans-serif">CAFÉ</text>
+                <text x="65" y="109" textAnchor="middle" fontSize="7" fontWeight="900" fill="#78350F" fontFamily="sans-serif">BOOM</text>
+
+                {/* Left paw - holding mini coffee cup */}
+                <g>
+                  <path d="M 42 85 Q 30 92 34 106" stroke="#C8C8BE" strokeWidth="6" strokeLinecap="round" fill="none" />
+                  <path d="M 42 85 Q 30 92 34 106" stroke="#FAFAF9" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  <ellipse cx="34" cy="106" rx="4.5" ry="3.5" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+                  {/* Little coffee cup */}
+                  <rect x="26" y="99" width="10" height="8" rx="2" fill="#FFFFFF" stroke="#888" strokeWidth="1.2" />
+                  <rect x="27" y="100" width="8" height="3" rx="1" fill="#6B3E26" />
+                  <path d="M 36 101 Q 39 103 36 105" stroke="#888" strokeWidth="1" fill="none" />
+                  {/* Steam */}
+                  <path d="M 29 98 Q 30 95 29 93" stroke="#B8A394" strokeWidth="1" fill="none" strokeLinecap="round" className="lc-steam-1" />
+                  <path d="M 32 98 Q 31 94 32 92" stroke="#B8A394" strokeWidth="1" fill="none" strokeLinecap="round" className="lc-steam-2" />
+                </g>
+
+                {/* Right paw - beckoning (maneki-neko gesture) */}
+                <g className="lc-beckon-paw">
+                  <path d="M 88 85 Q 100 78 96 66" stroke="#C8C8BE" strokeWidth="6" strokeLinecap="round" fill="none" />
+                  <path d="M 88 85 Q 100 78 96 66" stroke="#FAFAF9" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                  <ellipse cx="96" cy="66" rx="4.5" ry="3.5" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+                  {/* Paw pad detail */}
+                  <circle cx="96" cy="66" r="1.5" fill="#FFB7C5" opacity="0.6" />
+                </g>
+
+                {/* Paws at bottom */}
+                <ellipse cx="52" cy="117" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+                <ellipse cx="78" cy="117" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
 
                 {/* === HEAD === */}
-                {/* Ears */}
-                <path d="M 46 32 L 38 8 Q 50 14 58 24 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" strokeLinejoin="round" />
-                <path d="M 45 28 L 41 14 Q 48 18 54 24 Z" fill="#DC2626" />
-                <path d="M 78 24 Q 88 14 98 8 L 90 32 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" strokeLinejoin="round" />
-                <path d="M 82 24 Q 88 18 94 14 L 91 28 Z" fill="#DC2626" />
-
-                {/* Head */}
-                <ellipse cx="68" cy="36" rx="28" ry="22" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" />
-                {/* Red forehead spot */}
-                <ellipse cx="68" cy="18" rx="8.5" ry="5" fill="#B91C1C" />
-
-                {/* Eyes with blink */}
-                <g className="tg-sit-blink" style={{ transformOrigin: '56px 32px' }}>
-                  <path d="M 48 32 Q 56 27 62 34 Q 55 38 48 32 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                  <ellipse cx="56" cy="32.5" rx="3.8" ry="4.2" fill="#1E202C" />
-                  <ellipse cx="54.5" cy="31" rx="1.5" ry="1.2" fill="white" opacity="0.8" />
+                {/* Left Ear */}
+                <g className="lc-ear-l">
+                  <path d="M 44 36 L 36 8 Q 48 18 54 30 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M 44 32 L 39 14 Q 46 22 50 28 Z" fill="#DC2626" />
                 </g>
-                <g className="tg-sit-blink" style={{ transformOrigin: '80px 32px' }}>
-                  <path d="M 74 34 Q 80 27 88 32 Q 81 38 74 34 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                  <ellipse cx="80" cy="32.5" rx="3.8" ry="4.2" fill="#1E202C" />
-                  <ellipse cx="78.5" cy="31" rx="1.5" ry="1.2" fill="white" opacity="0.8" />
+                {/* Right Ear */}
+                <g className="lc-ear-r">
+                  <path d="M 76 30 Q 82 18 94 8 L 86 36 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M 80 28 Q 84 22 91 14 L 86 32 Z" fill="#DC2626" />
                 </g>
 
-                {/* Eyelashes */}
-                <line x1="50" y1="30" x2="49" y2="26" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="54" y1="28.5" x2="54" y2="24.5" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="58" y1="29" x2="59" y2="25" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="76" y1="30" x2="75" y2="26" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="80" y1="28.5" x2="80" y2="24.5" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="84" y1="30" x2="85" y2="26" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
+                {/* Head - white round */}
+                <ellipse cx="65" cy="42" rx="28" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
 
-                {/* Nose, mouth, whiskers */}
-                <polygon points="68,37 66,35 70,35" fill="#2B1E19" />
-                <path d="M 68 37 L 68 39.5" stroke="#2B1E19" strokeWidth="1.4" strokeLinecap="round" />
-                <path d="M 61 41 Q 65 43.5 68 39.5 Q 71 43.5 75 41" stroke="#2B1E19" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-                <circle cx="58" cy="39" r="0.9" fill="#52433D" />
-                <circle cx="78" cy="39" r="0.9" fill="#52433D" />
-                <line x1="43" y1="37" x2="55" y2="38" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="41" y1="40" x2="54" y2="40" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="44" y1="43" x2="55" y2="42" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="81" y1="38" x2="93" y2="37" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="82" y1="40" x2="95" y2="40" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="81" y1="42" x2="92" y2="43" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-              </g>
-            </svg>
-          </div>
-        )}
+                {/* Calico patches - small orange/brown markings */}
+                <ellipse cx="48" cy="34" rx="6" ry="5" fill="#F97316" opacity="0.15" />
+                <ellipse cx="80" cy="38" rx="5" ry="4" fill="#78350F" opacity="0.1" />
 
-        {/* ==========================================
-            2. 100 KM/H TURBO SPRINT - ANIME INTENSITY
-           ========================================== */}
-        {mode === 'sprint' && (
-          <div className="relative w-44 h-40 flex items-center justify-center overflow-visible">
-            <svg viewBox="0 0 170 130" className="w-44 h-40 overflow-visible filter drop-shadow-md">
-              {/* Many Speed Lines (anime-style) */}
-              <line x1="50" y1="25" x2="5" y2="25" stroke="#F59E0B" strokeWidth="3" strokeLinecap="round" className="tg-sprint-line-1" />
-              <line x1="55" y1="40" x2="10" y2="40" stroke="#FBBF24" strokeWidth="2.5" strokeLinecap="round" className="tg-sprint-line-2" />
-              <line x1="48" y1="55" x2="8" y2="55" stroke="#F97316" strokeWidth="2.5" strokeLinecap="round" className="tg-sprint-line-3" />
-              <line x1="52" y1="70" x2="12" y2="70" stroke="#EAB308" strokeWidth="2" strokeLinecap="round" className="tg-sprint-line-4" />
-              <line x1="45" y1="85" x2="6" y2="85" stroke="#FB923C" strokeWidth="3" strokeLinecap="round" className="tg-sprint-line-5" />
-              <line x1="58" y1="95" x2="15" y2="95" stroke="#F59E0B" strokeWidth="2" strokeLinecap="round" className="tg-sprint-line-1" />
+                {/* Big Anime Eyes with blink */}
+                <g className="lc-idle-blink" style={{ transformOrigin: '53px 42px' }}>
+                  <ellipse cx="53" cy="42" rx="8" ry="9" fill="#1E293B" stroke="#0F172A" strokeWidth="1.5" />
+                  <ellipse cx="53" cy="42" rx="6.5" ry="7.5" fill="#1E3A5F" />
+                  <ellipse cx="53" cy="41" rx="4.5" ry="5.5" fill="#1D4ED8" />
+                  <ellipse cx="51" cy="39" rx="3" ry="2.5" fill="white" opacity="0.9" />
+                  <ellipse cx="55" cy="44" rx="1.5" ry="1.2" fill="white" opacity="0.5" />
+                </g>
+                <g className="lc-idle-blink" style={{ transformOrigin: '77px 42px' }}>
+                  <ellipse cx="77" cy="42" rx="8" ry="9" fill="#1E293B" stroke="#0F172A" strokeWidth="1.5" />
+                  <ellipse cx="77" cy="42" rx="6.5" ry="7.5" fill="#1E3A5F" />
+                  <ellipse cx="77" cy="41" rx="4.5" ry="5.5" fill="#1D4ED8" />
+                  <ellipse cx="75" cy="39" rx="3" ry="2.5" fill="white" opacity="0.9" />
+                  <ellipse cx="79" cy="44" rx="1.5" ry="1.2" fill="white" opacity="0.5" />
+                </g>
 
-              {/* Dust Clouds */}
-              <g className="tg-sprint-dust-1"><circle cx="45" cy="102" r="10" fill="#E8DFD5" /><circle cx="38" cy="106" r="7" fill="#D5C5B5" /></g>
-              <g className="tg-sprint-dust-2"><circle cx="30" cy="98" r="11" fill="#F0E8DE" /><circle cx="22" cy="102" r="8" fill="#DECFC2" /></g>
-              <g className="tg-sprint-dust-3"><circle cx="50" cy="108" r="8" fill="#E0D5C8" /><circle cx="42" cy="112" r="6" fill="#D0C0B0" /></g>
-
-              {/* Sweat Drops */}
-              <path d="M 82 24 Q 78 20 82 16 Q 86 20 82 24 Z" fill="#60A5FA" className="tg-sprint-sweat-1" />
-              <path d="M 76 30 Q 72 26 76 22 Q 80 26 76 30 Z" fill="#93C5FD" className="tg-sprint-sweat-2" />
-
-              {/* Leg Motion Blur area */}
-              <g className="tg-sprint-legs" style={{ transformOrigin: '80px 85px' }}>
-                <ellipse cx="80" cy="90" rx="22" ry="18" fill="#FEFCE8" stroke="#2B1E19" strokeWidth="1.5" opacity="0.7" />
-                <line x1="66" y1="85" x2="60" y2="105" stroke="#2B1E19" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-                <line x1="72" y1="82" x2="92" y2="102" stroke="#2B1E19" strokeWidth="4" strokeLinecap="round" opacity="0.5" />
-                <line x1="78" y1="88" x2="66" y2="108" stroke="#2B1E19" strokeWidth="3.5" strokeLinecap="round" opacity="0.4" />
-                <line x1="84" y1="84" x2="96" y2="98" stroke="#2B1E19" strokeWidth="3.5" strokeLinecap="round" opacity="0.4" />
-                <ellipse cx="62" cy="106" rx="5" ry="3.5" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1" opacity="0.6" />
-                <ellipse cx="94" cy="100" rx="5" ry="3.5" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1" opacity="0.6" />
-              </g>
-
-              {/* Body + Head (Intense shake) */}
-              <g className="tg-sprint-shake">
-                {/* Tail flying */}
-                <circle cx="52" cy="62" r="8.5" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1.8" />
-
-                {/* Torso leaning forward */}
-                <path d="M 56 68 C 58 52 80 46 96 52 C 110 58 106 78 94 82 C 78 86 54 84 56 68 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" />
-
-                {/* Back arm */}
-                <path d="M 82 56 L 68 62 L 56 54" stroke="#2B1E19" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                <path d="M 82 56 L 68 62 L 56 54" stroke="#E8E0D8" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-
-                {/* Collar, coin */}
-                <path d="M 92 48 Q 104 47 114 53" stroke="#DC2626" strokeWidth="4.5" strokeLinecap="round" fill="none" />
-                <ellipse cx="84" cy="64" rx="9.5" ry="12.5" transform="rotate(-30 84 64)" fill="#FBBF24" stroke="#B45309" strokeWidth="1.5" />
-                <text x="83" y="66" textAnchor="middle" fill="#1C1917" fontSize="5.5" fontWeight="900" transform="rotate(-30 83 66)">千万両</text>
-                <circle cx="104" cy="53" r="5" fill="#FBBF24" stroke="#D97706" strokeWidth="1.3" />
-
-                {/* Head */}
-                <path d="M 92 30 L 76 18 Q 88 20 100 28 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" />
-                <path d="M 90 28 L 80 20 Q 88 22 96 28 Z" fill="#DC2626" />
-                <path d="M 114 28 Q 124 18 134 15 L 124 32 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" />
-                <path d="M 116 28 Q 124 20 130 17 L 124 30 Z" fill="#DC2626" />
-                <ellipse cx="112" cy="20" rx="7" ry="4" fill="#B91C1C" />
-                <ellipse cx="112" cy="38" rx="24" ry="18" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" />
-
-                {/* Determined eyes */}
-                <path d="M 103 35 Q 110 30 116 36 Q 110 40 103 35 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                <ellipse cx="110" cy="35.5" rx="3" ry="3.5" fill="#1E202C" />
-                <ellipse cx="108.5" cy="34" rx="1.3" ry="1" fill="white" opacity="0.8" />
-                <path d="M 121 37 Q 126 33 131 38 Q 126 41 121 37 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                <ellipse cx="126" cy="37" rx="2.5" ry="3" fill="#1E202C" />
-                <ellipse cx="124.5" cy="35.5" rx="1.3" ry="1" fill="white" opacity="0.8" />
-
-                {/* Determined brows */}
-                <path d="M 104 31 L 115 29" stroke="#2B1E19" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M 121 30 L 130 32" stroke="#2B1E19" strokeWidth="2.2" strokeLinecap="round" />
-
-                {/* Nose, gritted teeth mouth */}
-                <polygon points="120,41 118,39 122,39" fill="#2B1E19" />
-                <path d="M 115 44 Q 120 47 125 44" stroke="#2B1E19" strokeWidth="1.6" fill="#7F1D1D" strokeLinecap="round" />
-                <rect x="117" y="44" width="2.5" height="2" rx="0.5" fill="#FFFFFF" />
-                <rect x="120.5" y="44" width="2.5" height="2" rx="0.5" fill="#FFFFFF" />
-
-                {/* Whiskers blown by wind */}
-                <line x1="124" y1="40" x2="140" y2="38" stroke="#2B1E19" strokeWidth="1.3" strokeLinecap="round" />
-                <line x1="124" y1="42" x2="142" y2="42" stroke="#2B1E19" strokeWidth="1.3" strokeLinecap="round" />
-
-                {/* Front arm pumping */}
-                <path d="M 104 58 L 118 64 L 132 56" stroke="#2B1E19" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                <path d="M 104 58 L 118 64 L 132 56" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              </g>
-
-              {/* 100 km/h Badge */}
-              <g className="tg-sprint-glow" style={{ borderRadius: '6px' }}>
-                <rect x="14" y="14" width="52" height="18" rx="5" fill="#DC2626" stroke="#991B1B" strokeWidth="1" />
-                <text x="40" y="27" textAnchor="middle" fill="white" fontSize="11" fontWeight="900" fontStyle="italic">100 km/h!</text>
-              </g>
-            </svg>
-          </div>
-        )}
-
-        {/* ==========================================
-            3. PEEK AROUND WALL - DRAMATIC ANIME PEEK
-           ========================================== */}
-        {mode === 'peek' && (
-          <div className="relative w-36 h-40 flex items-end justify-center overflow-hidden">
-            <svg viewBox="0 0 130 150" className="w-36 h-40 overflow-visible filter drop-shadow-md">
-              {/* Floor */}
-              <rect x="0" y="130" width="130" height="20" fill="#C4A882" />
-              {/* Wall */}
-              <rect x="0" y="0" width="50" height="140" fill="#D9CEC3" stroke="#B8A89A" strokeWidth="1.5" />
-              <line x1="50" y1="0" x2="50" y2="140" stroke="#8C796B" strokeWidth="2.5" />
-              {/* Wall shadow */}
-              <rect x="50" y="0" width="8" height="140" fill="#00000010" />
-
-              {/* Peeking Body - Full Dramatic Cycle */}
-              <g className="tg-peek-cycle" style={{ transformOrigin: '50px 80px' }}>
-                {/* Body */}
-                <path d="M 50 65 Q 72 62 80 78 Q 86 95 72 104 Q 56 108 50 106 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" />
-
-                {/* Standing foot */}
-                <path d="M 58 102 L 60 125 Q 62 132 70 132 Q 76 132 75 125 L 72 104 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1.8" />
-                <ellipse cx="66" cy="130" rx="6" ry="3.5" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1" />
-                <circle cx="63" cy="129" r="1.1" fill="#F472B6" /><circle cx="66.5" cy="128" r="1.1" fill="#F472B6" /><circle cx="70" cy="129" r="1.1" fill="#F472B6" />
-
-                {/* Paw on wall */}
-                <ellipse cx="49" cy="78" rx="5" ry="4" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="1.6" />
-                <line x1="47" y1="76" x2="47" y2="80" stroke="#D1C4B8" strokeWidth="1" />
-                <line x1="49.5" y1="75.5" x2="49.5" y2="79.5" stroke="#D1C4B8" strokeWidth="1" />
-
-                {/* Collar & coin */}
-                <path d="M 50 58 Q 62 61 72 58" stroke="#DC2626" strokeWidth="4.5" fill="none" />
-                <circle cx="60" cy="62" r="4.5" fill="#FBBF24" stroke="#D97706" strokeWidth="1.3" />
-                <ellipse cx="65" cy="78" rx="10" ry="13" fill="#FBBF24" stroke="#B45309" strokeWidth="1.5" />
-                <text x="65" y="78" textAnchor="middle" fill="#1C1917" fontSize="5.5" fontWeight="900" dominantBaseline="middle">千万両</text>
-
-                {/* Head */}
-                <path d="M 76 26 Q 84 15 94 10 L 88 32 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" strokeLinejoin="round" />
-                <path d="M 80 26 Q 86 19 91 15 L 88 30 Z" fill="#DC2626" />
-                <path d="M 50 30 L 46 14 Q 54 18 62 26 Z" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2" strokeLinejoin="round" />
-                <path d="M 51 27 L 48 17 Q 54 20 58 26 Z" fill="#DC2626" />
-                <ellipse cx="68" cy="22" rx="6.5" ry="4" fill="#B91C1C" />
-                <ellipse cx="68" cy="40" rx="24" ry="20" fill="#FFFFFF" stroke="#2B1E19" strokeWidth="2.2" />
-
-                {/* Suspicious squinty eyes */}
-                <path d="M 54 38 Q 60 33 66 39 Q 60 43 54 38 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                <ellipse cx="60" cy="38" rx="3.2" ry="3.8" fill="#1E202C" />
-                <ellipse cx="58.5" cy="36.5" rx="1.3" ry="1" fill="white" opacity="0.8" />
-                <path d="M 74 39 Q 80 33 86 38 Q 80 43 74 39 Z" fill="#2B2D42" stroke="#1A1C2E" strokeWidth="1.6" />
-                <ellipse cx="80" cy="38" rx="3.2" ry="3.8" fill="#1E202C" />
-                <ellipse cx="78.5" cy="36.5" rx="1.3" ry="1" fill="white" opacity="0.8" />
-
-                {/* Eye glint (suspicious flash) */}
-                <circle cx="59" cy="37" r="1.5" fill="white" opacity="0" className="tg-peek-eye-glint" />
-                <circle cx="79" cy="37" r="1.5" fill="white" opacity="0" className="tg-peek-eye-glint" />
-
-                {/* Eyelashes */}
-                <line x1="56" y1="35" x2="55" y2="31" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="60" y1="34" x2="60" y2="30" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="78" y1="35" x2="77" y2="31" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-                <line x1="82" y1="34.5" x2="82" y2="30.5" stroke="#2B1E19" strokeWidth="1.1" strokeLinecap="round" />
-
-                {/* Nose & suspicious mouth */}
-                <polygon points="69,43 67,41 71,41" fill="#2B1E19" />
-                <path d="M 69 43 L 69 45" stroke="#2B1E19" strokeWidth="1.3" strokeLinecap="round" />
-                <path d="M 63 46.5 Q 66 48.5 69 45 Q 72 48.5 75 46.5" stroke="#2B1E19" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+                {/* Nose - pink triangle */}
+                <polygon points="65,49 62,47 68,47" fill="#FF8FA3" />
+                {/* Cat mouth */}
+                <path d="M 65 49 L 65 51.5" stroke="#555" strokeWidth="1.3" strokeLinecap="round" />
+                <path d="M 58 53 Q 62 55.5 65 51.5 Q 68 55.5 72 53" stroke="#555" strokeWidth="1.5" fill="none" strokeLinecap="round" />
 
                 {/* Whiskers */}
-                <line x1="78" y1="43" x2="92" y2="42" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="79" y1="45.5" x2="93" y2="45.5" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
-                <line x1="78" y1="48" x2="91" y2="49" stroke="#2B1E19" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="38" y1="47" x2="49" y2="49" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                <line x1="36" y1="51" x2="48" y2="51" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                <line x1="38" y1="55" x2="49" y2="53" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                <line x1="81" y1="49" x2="92" y2="47" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                <line x1="82" y1="51" x2="94" y2="51" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                <line x1="81" y1="53" x2="92" y2="55" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+
+                {/* Blush */}
+                <ellipse cx="45" cy="50" rx="4" ry="2.5" fill="#FF8FA3" opacity="0.3" />
+                <ellipse cx="85" cy="50" rx="4" ry="2.5" fill="#FF8FA3" opacity="0.3" />
+              </g>
+            </svg>
+          </div>
+        )}
+
+        {/* ==========================================
+            2. SERVE - BOUNCY COFFEE HOP
+           ========================================== */}
+        {mode === 'serve' && (
+          <div className="relative w-36 h-40 flex items-end justify-center overflow-visible">
+            <svg viewBox="0 0 130 155" className="w-36 h-40 overflow-visible filter drop-shadow-md">
+              {/* Counter */}
+              <rect x="10" y="128" width="110" height="10" rx="5" fill="#CBB6A4" stroke="#9E8775" strokeWidth="1" />
+
+              {/* Sparkles */}
+              <g className="lc-serve-sparkle-1"><polygon points="20,30 22,26 24,30 22,34" fill="#FBBF24" /><polygon points="18,28 26,28 22,32 22,24" fill="#FCD34D" /></g>
+              <g className="lc-serve-sparkle-2"><polygon points="105,20 107,16 109,20 107,24" fill="#FBBF24" /><polygon points="103,18 111,18 107,22 107,14" fill="#FCD34D" /></g>
+              <g className="lc-serve-sparkle-3"><polygon points="110,60 112,56 114,60 112,64" fill="#FBBF24" /><polygon points="108,58 116,58 112,62 112,54" fill="#FCD34D" /></g>
+
+              <g className="lc-serve-hop" style={{ transformOrigin: '65px 125px' }}>
+                {/* Tail - excited */}
+                <path d="M 32 108 Q 18 92 22 72 Q 25 58 33 64 Q 37 72 35 88 Q 34 100 36 108" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.8" />
+
+                {/* Body */}
+                <ellipse cx="65" cy="105" rx="30" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
+                <ellipse cx="65" cy="109" rx="20" ry="16" fill="#F5F5F0" />
+
+                {/* Red collar */}
+                <path d="M 42 89 Q 65 95 88 89" stroke="#DC2626" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 42 89 Q 65 95 88 89" stroke="#EF4444" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+
+                {/* Bell */}
+                <circle cx="65" cy="96" r="4" fill="#FBBF24" stroke="#B45309" strokeWidth="1.2" />
+                <circle cx="65" cy="96" r="2.5" fill="#FCD34D" />
+
+                {/* Koban */}
+                <ellipse cx="65" cy="112" rx="10" ry="7" fill="#FBBF24" stroke="#92400E" strokeWidth="1.3" />
+                <text x="65" y="111" textAnchor="middle" fontSize="5.5" fontWeight="900" fill="#92400E" fontFamily="sans-serif">CAFÉ</text>
+                <text x="65" y="116" textAnchor="middle" fontSize="6" fontWeight="900" fill="#78350F" fontFamily="sans-serif">BOOM</text>
+
+                {/* Both paws holding up a big coffee cup */}
+                <g className="lc-serve-cup" style={{ transformOrigin: '65px 90px' }}>
+                  {/* Left arm */}
+                  <path d="M 48 92 Q 42 82 50 74" stroke="#C8C8BE" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+                  <path d="M 48 92 Q 42 82 50 74" stroke="#FAFAF9" strokeWidth="3" strokeLinecap="round" fill="none" />
+                  {/* Right arm */}
+                  <path d="M 82 92 Q 88 82 80 74" stroke="#C8C8BE" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+                  <path d="M 82 92 Q 88 82 80 74" stroke="#FAFAF9" strokeWidth="3" strokeLinecap="round" fill="none" />
+
+                  {/* Big Coffee Cup */}
+                  <rect x="48" y="64" width="34" height="18" rx="4" fill="#FFFFFF" stroke="#888" strokeWidth="1.8" />
+                  <rect x="50" y="66" width="30" height="6" rx="2" fill="#6B3E26" />
+                  <path d="M 82 68 Q 90 70 88 76 Q 86 82 82 80" stroke="#888" strokeWidth="1.5" fill="none" />
+                  {/* Latte art heart */}
+                  <path d="M 62 69 Q 60 67 62 66 Q 65 64 68 66 Q 70 67 68 69 L 65 72 Z" fill="#FFF8E7" opacity="0.8" />
+                  {/* Steam */}
+                  <path d="M 56 63 Q 57 58 56 54" stroke="#B8A394" strokeWidth="1.2" fill="none" strokeLinecap="round" className="lc-steam-1" />
+                  <path d="M 62 62 Q 61 56 62 52" stroke="#B8A394" strokeWidth="1.2" fill="none" strokeLinecap="round" className="lc-steam-2" />
+                  <path d="M 68 63 Q 69 58 68 54" stroke="#B8A394" strokeWidth="1" fill="none" strokeLinecap="round" className="lc-steam-3" />
+                </g>
+
+                {/* Feet */}
+                <ellipse cx="52" cy="126" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+                <ellipse cx="78" cy="126" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+
+                {/* Head */}
+                <path d="M 44 42 L 36 14 Q 48 24 54 36 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M 44 38 L 39 20 Q 46 26 50 34 Z" fill="#DC2626" />
+                <path d="M 76 36 Q 82 24 94 14 L 86 42 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                <path d="M 80 34 Q 84 26 91 20 L 86 38 Z" fill="#DC2626" />
+
+                <ellipse cx="65" cy="48" rx="28" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
+
+                {/* Happy closed eyes (^  ^) */}
+                <path d="M 46 44 Q 53 36 60 44" stroke="#333" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+                <path d="M 70 44 Q 77 36 84 44" stroke="#333" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+
+                {/* Big happy open mouth */}
+                <path d="M 54 53 Q 65 66 76 53" stroke="#555" strokeWidth="2" fill="#FF8FA3" />
+                <ellipse cx="65" cy="59" rx="6" ry="4" fill="#B91C1C" />
+                <polygon points="65,53 63,51 67,51" fill="#FF8FA3" />
+
+                {/* Whiskers */}
+                <line x1="38" y1="50" x2="49" y2="52" stroke="#888" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="36" y1="54" x2="48" y2="54" stroke="#888" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="81" y1="52" x2="92" y2="50" stroke="#888" strokeWidth="1.2" strokeLinecap="round" />
+                <line x1="82" y1="54" x2="94" y2="54" stroke="#888" strokeWidth="1.2" strokeLinecap="round" />
+
+                {/* Extreme blush */}
+                <ellipse cx="46" cy="50" rx="5" ry="3" fill="#FF8FA3" opacity="0.4" />
+                <ellipse cx="84" cy="50" rx="5" ry="3" fill="#FF8FA3" opacity="0.4" />
+              </g>
+            </svg>
+          </div>
+        )}
+
+        {/* ==========================================
+            3. SLEEPY - DOZING OFF WITH ZZZ
+           ========================================== */}
+        {mode === 'sleepy' && (
+          <div className="relative w-36 h-40 flex items-end justify-center">
+            <svg viewBox="0 0 130 150" className="w-36 h-40 overflow-visible filter drop-shadow-md">
+              {/* Counter */}
+              <rect x="10" y="118" width="110" height="10" rx="5" fill="#CBB6A4" stroke="#9E8775" strokeWidth="1" />
+
+              {/* Zzz floating */}
+              <text x="88" y="30" fill="#6366F1" fontSize="11" fontWeight="900" opacity="0.8" className="lc-zzz-1">Z</text>
+              <text x="96" y="20" fill="#818CF8" fontSize="9" fontWeight="900" opacity="0.6" className="lc-zzz-2">z</text>
+              <text x="100" y="12" fill="#A5B4FC" fontSize="7" fontWeight="900" opacity="0.5" className="lc-zzz-3">z</text>
+
+              <g className="lc-sleepy-body">
+                {/* Tail - lazy curl */}
+                <path d="M 32 108 Q 24 100 26 90 Q 28 82 34 85 Q 37 90 35 100 L 36 108" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.8" />
+
+                {/* Body breathing */}
+                <g className="lc-sleepy-breath" style={{ transformOrigin: '65px 100px' }}>
+                  <ellipse cx="65" cy="98" rx="30" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
+                  <ellipse cx="65" cy="102" rx="20" ry="16" fill="#F5F5F0" />
+                </g>
+
+                {/* Red collar */}
+                <path d="M 42 82 Q 65 88 88 82" stroke="#DC2626" strokeWidth="4" fill="none" strokeLinecap="round" />
+                <path d="M 42 82 Q 65 88 88 82" stroke="#EF4444" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+
+                {/* Bell (still) */}
+                <circle cx="65" cy="90" r="4" fill="#FBBF24" stroke="#B45309" strokeWidth="1.2" />
+                <circle cx="65" cy="90" r="2.5" fill="#FCD34D" />
+
+                {/* Koban */}
+                <ellipse cx="65" cy="104" rx="10" ry="7" fill="#FBBF24" stroke="#92400E" strokeWidth="1.3" />
+                <text x="65" y="103" textAnchor="middle" fontSize="5.5" fontWeight="900" fill="#92400E" fontFamily="sans-serif">CAFÉ</text>
+                <text x="65" y="108" textAnchor="middle" fontSize="6" fontWeight="900" fill="#78350F" fontFamily="sans-serif">BOOM</text>
+
+                {/* Paws drooping lazily */}
+                <path d="M 42 85 Q 28 96 33 110" stroke="#C8C8BE" strokeWidth="6" strokeLinecap="round" fill="none" />
+                <path d="M 42 85 Q 28 96 33 110" stroke="#FAFAF9" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+                <path d="M 88 85 Q 102 96 97 110" stroke="#C8C8BE" strokeWidth="6" strokeLinecap="round" fill="none" />
+                <path d="M 88 85 Q 102 96 97 110" stroke="#FAFAF9" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+
+                {/* Feet */}
+                <ellipse cx="52" cy="117" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+                <ellipse cx="78" cy="117" rx="7" ry="4" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="1.5" />
+
+                {/* Head - nodding off */}
+                <g className="lc-sleepy-head" style={{ transformOrigin: '65px 60px' }}>
+                  {/* Ears */}
+                  <path d="M 44 36 L 38 12 Q 48 20 54 30 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M 44 32 L 40 16 Q 46 22 50 28 Z" fill="#DC2626" />
+                  <path d="M 76 30 Q 82 20 92 12 L 86 36 Z" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M 80 28 Q 84 22 90 16 L 86 32 Z" fill="#DC2626" />
+
+                  <ellipse cx="65" cy="42" rx="28" ry="24" fill="#FAFAF9" stroke="#C8C8BE" strokeWidth="2" />
+
+                  {/* Closed sleepy eyes (—  —) */}
+                  <line x1="46" y1="42" x2="60" y2="42" stroke="#555" strokeWidth="2.5" strokeLinecap="round" />
+                  <line x1="70" y1="42" x2="84" y2="42" stroke="#555" strokeWidth="2.5" strokeLinecap="round" />
+
+                  {/* Tiny sleep drool */}
+                  <path d="M 68 54 Q 70 58 68 61" stroke="#60A5FA" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.6" />
+
+                  {/* Little content mouth */}
+                  <polygon points="65,49 63,47 67,47" fill="#FF8FA3" />
+                  <path d="M 62 53 Q 65 54 68 53" stroke="#555" strokeWidth="1.3" fill="none" strokeLinecap="round" />
+
+                  {/* Whiskers drooping */}
+                  <line x1="38" y1="48" x2="49" y2="50" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                  <line x1="37" y1="53" x2="48" y2="53" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                  <line x1="81" y1="50" x2="92" y2="48" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+                  <line x1="82" y1="53" x2="93" y2="53" stroke="#888" strokeWidth="1.1" strokeLinecap="round" />
+
+                  {/* Blush */}
+                  <ellipse cx="46" cy="48" rx="4" ry="2.5" fill="#FF8FA3" opacity="0.25" />
+                  <ellipse cx="84" cy="48" rx="4" ry="2.5" fill="#FF8FA3" opacity="0.25" />
+                </g>
               </g>
             </svg>
           </div>
@@ -475,9 +479,9 @@ export default function TurboGranny({ defaultMode = 'sitting' }) {
       {/* Label */}
       <div className="text-center mt-0.5">
         <span className="text-[9px] font-extrabold text-[#755949] tracking-tight">
-          Turbo Granny • {
-            mode === 'sitting' ? 'Swinging Legs 🪑' :
-            mode === 'sprint' ? '100 km/h Sprint! ⚡' : 'Wall Peek 👀'
+          Lucky Cat • {
+            mode === 'idle' ? "Beckoning ☕" :
+            mode === 'serve' ? 'Order Up! ☕' : 'Sleepy... 😴'
           }
         </span>
       </div>

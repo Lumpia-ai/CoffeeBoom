@@ -164,10 +164,10 @@ export default function Header({
           <button
             onClick={onOpenTurboGranny}
             className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#3E2419] border border-[#8D5B4C]/60 text-amber-200 text-xs font-bold hover:bg-[#4E3125] transition-all active:scale-95 shadow-xs"
-            title="Turbo Granny (Sitting or Running 100 km/h)"
+            title="Lucky Cat - Café BOOM Mascot"
           >
-            <span>👵💨</span>
-            <span className="hidden md:inline text-[11px]">Turbo Granny</span>
+            <span>🐱☕</span>
+            <span className="hidden md:inline text-[11px]">Lucky Cat</span>
           </button>
 
           {/* Clock Widget */}

@@ -92,7 +92,7 @@ export default function CartSidebar({
             </div>
             <p className="font-bold text-xs text-[#5C453A] mt-1">Order is empty</p>
             <p className="text-[10px] text-[#A89588] mt-0.5 max-w-[190px]">
-              Turbo Granny is waiting! Tap drinks from the menu to add to order.
+              Lucky Cat is waiting! Tap drinks from the menu to add to order.
             </p>
           </div>
         ) : (

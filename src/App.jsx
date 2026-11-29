@@ -423,18 +423,18 @@ export default function App() {
             </button>
 
             <div className="flex items-center justify-center gap-1.5 mb-1">
-              <span className="text-xl">👵💨</span>
-              <h3 className="font-extrabold text-lg text-[#2F1C15] font-serif">Turbo Granny</h3>
+              <span className="text-xl">🐱☕</span>
+              <h3 className="font-extrabold text-lg text-[#2F1C15] font-serif">Lucky Cat</h3>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-extrabold uppercase">
-                100 km/h
+                Nya~
               </span>
             </div>
             <p className="text-xs text-[#7A6253] mb-4">
-              The fastest Yokai in Café BOOM! Tap to hear her or toggle between swinging her legs and turbo running!
+              Café BOOM's lucky mascot! Tap to hear quotes or switch between chillin', serving, and sleepy modes!
             </p>
 
             <div className="bg-white rounded-2xl p-4 border border-[#E8DFD5] shadow-inner mb-4 flex justify-center">
-              <TurboGranny defaultMode="sitting" />
+              <TurboGranny defaultMode="idle" />
             </div>
 
             <p className="text-[11px] text-[#A68F81] italic">
