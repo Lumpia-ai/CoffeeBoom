@@ -46,7 +46,7 @@ export default function CartSidebar({
   };
 
   return (
-    <aside className="w-full md:w-[310px] lg:w-[350px] xl:w-[380px] shrink-0 bg-white border-l border-[#E5DAD0] flex flex-col h-full shadow-lg z-20 overflow-hidden">
+    <aside className="w-full md:w-[290px] lg:w-[330px] xl:w-[360px] shrink-0 bg-white border-l border-[#E5DAD0] flex flex-col h-full shadow-lg z-20 overflow-hidden">
       {/* Top Controls: Take-Out Badge, Customer / Buzzer Name (Compact) */}
       <div className="p-2.5 sm:p-3 bg-[#FAF7F2] border-b border-[#E8DFD5] space-y-2 shrink-0">
         {/* Take-Out Permanent Header */}
@@ -194,7 +194,7 @@ export default function CartSidebar({
       </div>
 
       {/* Bill Calculation & Fixed Checkout Footer - Pinned to Bottom */}
-      <div className="p-2.5 sm:p-3 bg-[#FAF7F2] border-t border-[#E8DFD5] space-y-2 shrink-0">
+      <div className="p-2.5 sm:p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FAF7F2] border-t border-[#E8DFD5] space-y-2 shrink-0">
         {/* Discount Selector Dropdown */}
         <div className="relative">
           <div className="flex items-center justify-between text-xs">
