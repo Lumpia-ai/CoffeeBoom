@@ -242,7 +242,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#FAF7F2]">
+    <div className="flex flex-col h-screen h-[100dvh] w-screen overflow-hidden bg-[#FAF7F2]">
       {/* Top Application Header */}
       <Header
         currentTab={currentTab}
@@ -255,7 +255,7 @@ export default function App() {
       />
 
       {/* Main Workspace Area (Responsive for iPad portrait & landscape) */}
-      <main className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+      <main className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden relative">
         {currentTab === 'pos' && (
           <>
             {/* Drinks Catalog Grid */}
@@ -267,7 +267,7 @@ export default function App() {
             {/* Desktop & iPad Side-by-Side Cart */}
             <div className={`
               ${isMobileCartOpen ? 'fixed inset-0 z-40 flex flex-col' : 'hidden md:flex'}
-              md:relative md:h-full
+              md:relative md:h-full md:shrink-0
             `}>
               {/* Mobile Back / Close Button */}
               {isMobileCartOpen && (
