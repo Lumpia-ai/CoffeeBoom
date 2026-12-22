@@ -1,9 +1,9 @@
 import React from 'react';
-import { X, Printer, Check, Coffee, ArrowRight } from 'lucide-react';
+import { X, Printer, Check, Coffee, ArrowRight, Bike } from 'lucide-react';
 import { STORE_INFO } from '../data/menu';
 import { sound } from '../utils/audio';
 
-export default function ReceiptModal({ order, onClose, onNewOrder }) {
+export default function ReceiptModal({ order, onClose, onNewOrder, onDispatchDelivery }) {
   if (!order) return null;
 
   const handlePrint = () => {
@@ -175,15 +175,29 @@ export default function ReceiptModal({ order, onClose, onNewOrder }) {
         </div>
 
         {/* Modal Bottom Actions */}
-        <div className="p-3.5 bg-white border-t border-[#E8DFD5] flex items-center justify-between gap-3">
+        <div className="p-3.5 bg-white border-t border-[#E8DFD5] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handlePrint}
-            className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#EFE6DC] hover:bg-[#E2D5C7] text-[#4A3226] font-bold text-xs sm:text-sm transition-colors active:scale-95"
+            className="flex items-center gap-1.5 px-3.5 py-3 rounded-2xl bg-[#EFE6DC] hover:bg-[#E2D5C7] text-[#4A3226] font-bold text-xs transition-colors active:scale-95"
           >
             <Printer className="w-4 h-4" />
-            <span>Print Receipt</span>
+            <span>Print</span>
           </button>
+
+          {onDispatchDelivery && (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playTap();
+                onDispatchDelivery(order);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors active:scale-95 shadow-sm"
+            >
+              <Bike className="w-4 h-4" />
+              <span>Deliver</span>
+            </button>
+          )}
 
           <button
             type="button"

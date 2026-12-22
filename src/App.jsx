@@ -12,6 +12,8 @@ import PinModal from './components/PinModal';
 import HeldOrdersModal from './components/HeldOrdersModal';
 import EndDayReport from './components/EndDayReport';
 import TurboGranny from './components/TurboGranny';
+import BuyerTrackingPage from './components/BuyerTrackingPage';
+import RiderDispatchModal from './components/RiderDispatchModal';
 import { INITIAL_MENU, STORE_INFO } from './data/menu';
 import { 
   getStoredOrders, 
@@ -21,7 +23,40 @@ import {
 } from './data/mockSales';
 import { sound } from './utils/audio';
 
+function parseTrackRoute() {
+  const path = window.location.pathname;
+  if (path === '/track' || path.startsWith('/track/')) {
+    const orderId = path.startsWith('/track/') ? decodeURIComponent(path.slice('/track/'.length)) : null;
+    return { isTrackPage: true, trackOrderId: orderId || null };
+  }
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('track')) {
+    return { isTrackPage: true, trackOrderId: params.get('track') || null };
+  }
+  return { isTrackPage: false, trackOrderId: null };
+}
+
 export default function App() {
+  // Separate Buyer Delivery Tracking Page Route (/track or /track/:orderId)
+  const [trackRoute, setTrackRoute] = useState(parseTrackRoute);
+
+  useEffect(() => {
+    const handlePopState = () => setTrackRoute(parseTrackRoute());
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateToTrack = (orderId = null) => {
+    const url = orderId ? `/track/${encodeURIComponent(orderId)}` : '/track';
+    window.history.pushState(null, '', url);
+    setTrackRoute({ isTrackPage: true, trackOrderId: orderId });
+  };
+
+  const navigateToPos = () => {
+    window.history.pushState(null, '', '/');
+    setTrackRoute({ isTrackPage: false, trackOrderId: null });
+  };
+
   // Navigation & Security
   const [currentTab, setCurrentTab] = useState('pos'); // 'pos' | 'owner' | 'ledger' | 'menu'
   const [isOwnerUnlocked, setIsOwnerUnlocked] = useState(false);
@@ -81,6 +116,7 @@ export default function App() {
   const [isHeldModalOpen, setIsHeldModalOpen] = useState(false);
   const [isEndDayOpen, setIsEndDayOpen] = useState(false);
   const [showTurboGrannyModal, setShowTurboGrannyModal] = useState(false);
+  const [dispatchOrder, setDispatchOrder] = useState(null);
 
   // Persist Menu
   const handleUpdateMenu = (newMenu) => {
@@ -243,6 +279,15 @@ export default function App() {
     updateOrdersList(updated);
   };
 
+  if (trackRoute.isTrackPage) {
+    return (
+      <BuyerTrackingPage
+        initialOrderId={trackRoute.trackOrderId}
+        onBackToPos={navigateToPos}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col h-screen h-[100dvh] w-screen overflow-hidden bg-[#FAF7F2]">
       {/* Top Application Header */}
@@ -255,6 +300,7 @@ export default function App() {
         isOwnerUnlocked={isOwnerUnlocked}
         cashierName={cashierName}
         onOpenTurboGranny={() => setShowTurboGrannyModal(true)}
+        onOpenBuyerTrack={() => navigateToTrack()}
       />
 
       {/* Main Workspace Area (Responsive for iPad portrait & landscape) */}
@@ -373,9 +419,24 @@ export default function App() {
         <ReceiptModal
           order={activeReceiptOrder}
           onClose={() => setActiveReceiptOrder(null)}
+          onDispatchDelivery={(order) => {
+            setActiveReceiptOrder(null);
+            setDispatchOrder(order);
+          }}
           onNewOrder={() => {
             setActiveReceiptOrder(null);
             setCurrentTab('pos');
+          }}
+        />
+      )}
+
+      {dispatchOrder && (
+        <RiderDispatchModal
+          order={dispatchOrder}
+          onClose={() => setDispatchOrder(null)}
+          onOpenBuyerPage={(orderId) => {
+            setDispatchOrder(null);
+            navigateToTrack(orderId);
           }}
         />
       )}

@@ -10,7 +10,8 @@ import {
   ShieldCheck, 
   PauseCircle,
   Sparkles,
-  User
+  User,
+  Navigation
 } from 'lucide-react';
 import { STORE_INFO } from '../data/menu';
 
@@ -22,7 +23,8 @@ export default function Header({
   onOpenOwnerPin,
   isOwnerUnlocked,
   cashierName,
-  onOpenTurboGranny
+  onOpenTurboGranny,
+  onOpenBuyerTrack
 }) {
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -159,6 +161,18 @@ export default function Header({
             <User className="w-3 h-3 text-[#C4A999]" />
             <span>Cashier: <strong className="text-white">{cashierName}</strong></span>
           </div>
+
+          {/* Buyer Delivery Tracker Page Button */}
+          {onOpenBuyerTrack && (
+            <button
+              onClick={onOpenBuyerTrack}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-900/60 border border-emerald-500/50 text-emerald-200 text-xs font-bold hover:bg-emerald-800/70 transition-all active:scale-95 shadow-xs"
+              title="Open Buyer Live Delivery Tracking Page (/track)"
+            >
+              <Navigation className="w-3.5 h-3.5 text-emerald-300" />
+              <span className="hidden md:inline text-[11px]">Track Page</span>
+            </button>
+          )}
 
           {/* Turbo Granny Mascot Button */}
           <button
