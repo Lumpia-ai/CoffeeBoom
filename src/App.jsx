@@ -14,6 +14,7 @@ import EndDayReport from './components/EndDayReport';
 import TurboGranny from './components/TurboGranny';
 import BuyerTrackingPage from './components/BuyerTrackingPage';
 import RiderDispatchModal from './components/RiderDispatchModal';
+import RiderPage from './components/RiderPage';
 import { INITIAL_MENU, STORE_INFO } from './data/menu';
 import { 
   getStoredOrders, 
@@ -27,17 +28,24 @@ function parseTrackRoute() {
   const path = window.location.pathname;
   if (path === '/track' || path.startsWith('/track/')) {
     const orderId = path.startsWith('/track/') ? decodeURIComponent(path.slice('/track/'.length)) : null;
-    return { isTrackPage: true, trackOrderId: orderId || null };
+    return { page: 'track', orderId: orderId || null };
+  }
+  if (path === '/rider' || path.startsWith('/rider/')) {
+    const orderId = path.startsWith('/rider/') ? decodeURIComponent(path.slice('/rider/'.length)) : null;
+    return { page: 'rider', orderId: orderId || null };
   }
   const params = new URLSearchParams(window.location.search);
   if (params.has('track')) {
-    return { isTrackPage: true, trackOrderId: params.get('track') || null };
+    return { page: 'track', orderId: params.get('track') || null };
   }
-  return { isTrackPage: false, trackOrderId: null };
+  if (params.has('rider')) {
+    return { page: 'rider', orderId: params.get('rider') || null };
+  }
+  return { page: 'pos', orderId: null };
 }
 
 export default function App() {
-  // Separate Buyer Delivery Tracking Page Route (/track or /track/:orderId)
+  // Separate Buyer (/track) and Rider (/rider) Page Routes
   const [trackRoute, setTrackRoute] = useState(parseTrackRoute);
 
   useEffect(() => {
@@ -49,12 +57,12 @@ export default function App() {
   const navigateToTrack = (orderId = null) => {
     const url = orderId ? `/track/${encodeURIComponent(orderId)}` : '/track';
     window.history.pushState(null, '', url);
-    setTrackRoute({ isTrackPage: true, trackOrderId: orderId });
+    setTrackRoute({ page: 'track', orderId });
   };
 
   const navigateToPos = () => {
     window.history.pushState(null, '', '/');
-    setTrackRoute({ isTrackPage: false, trackOrderId: null });
+    setTrackRoute({ page: 'pos', orderId: null });
   };
 
   // Navigation & Security
@@ -279,10 +287,19 @@ export default function App() {
     updateOrdersList(updated);
   };
 
-  if (trackRoute.isTrackPage) {
+  if (trackRoute.page === 'track') {
     return (
       <BuyerTrackingPage
-        initialOrderId={trackRoute.trackOrderId}
+        initialOrderId={trackRoute.orderId}
+        onBackToPos={navigateToPos}
+      />
+    );
+  }
+
+  if (trackRoute.page === 'rider') {
+    return (
+      <RiderPage
+        initialOrderId={trackRoute.orderId}
         onBackToPos={navigateToPos}
       />
     );

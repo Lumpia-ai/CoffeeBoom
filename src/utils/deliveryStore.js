@@ -1,6 +1,7 @@
 import { STORE_COORDS } from './geo';
 
 const STORAGE_KEY = 'cafeboom_deliveries_v1';
+const OUTBOX_KEY = 'cafeboom_gps_outbox_v1';
 const CHANNEL_NAME = 'cafeboom_delivery_sync';
 
 export const DELIVERY_STATUSES = [
@@ -71,11 +72,127 @@ export function updateRiderLocation(orderId, coords, status = null) {
     ...existing,
     riderCoords: { lat: coords.lat, lng: coords.lng },
     status: status || existing.status,
-    trail: movedEnough ? [...trail.slice(-80), { lat: coords.lat, lng: coords.lng, ts: Date.now() }] : trail,
+    trail: movedEnough ? [...trail.slice(-120), { lat: coords.lat, lng: coords.lng, ts: Date.now() }] : trail,
     updatedAt: new Date().toISOString()
   };
 
   return upsertDelivery(updated);
+}
+
+// --- Cloud Sync (Vercel + Upstash Redis) ---
+
+export async function syncDeliveryToCloud(delivery) {
+  if (!delivery?.orderId) return { ok: false, cloudConfigured: false };
+  try {
+    const res = await fetch(`/api/delivery/${encodeURIComponent(delivery.orderId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(delivery)
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, cloudConfigured: json.configured !== false, error: json.error };
+    }
+    if (json.delivery) upsertDelivery(json.delivery);
+    return { ok: true, cloudConfigured: true, delivery: json.delivery };
+  } catch (err) {
+    return { ok: false, cloudConfigured: true, error: err.message };
+  }
+}
+
+export async function fetchDeliveryFromCloud(orderId) {
+  if (!orderId) return { found: false, cloudConfigured: false, delivery: null };
+  try {
+    const res = await fetch(`/api/delivery/${encodeURIComponent(orderId)}`, {
+      cache: 'no-store'
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.status === 503 || json.configured === false) {
+      return { found: false, cloudConfigured: false, delivery: null };
+    }
+    if (res.ok && json.delivery) {
+      upsertDelivery(json.delivery);
+      return { found: true, cloudConfigured: true, delivery: json.delivery };
+    }
+    return { found: false, cloudConfigured: true, delivery: null };
+  } catch {
+    return { found: false, cloudConfigured: true, delivery: null };
+  }
+}
+
+// --- Offline GPS Outbox Queue ---
+
+function getOutbox() {
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveOutbox(items) {
+  localStorage.setItem(OUTBOX_KEY, JSON.stringify(items.slice(-50)));
+}
+
+export function getOutboxCount(orderId = null) {
+  const list = getOutbox();
+  return orderId ? list.filter((i) => i.orderId === orderId).length : list.length;
+}
+
+export async function flushGpsOutbox() {
+  const queue = getOutbox();
+  if (queue.length === 0) return { flushed: 0, remaining: 0 };
+
+  const remaining = [];
+  let flushed = 0;
+
+  for (let i = 0; i < queue.length; i++) {
+    const item = queue[i];
+    const res = await syncDeliveryToCloud(item);
+    if (res.ok) {
+      flushed++;
+    } else if (res.cloudConfigured === false) {
+      // Redis not configured yet; keep local only and stop retrying
+      saveOutbox([]);
+      return { flushed: 0, remaining: 0, cloudConfigured: false };
+    } else {
+      remaining.push(...queue.slice(i));
+      break;
+    }
+  }
+
+  saveOutbox(remaining);
+  return { flushed, remaining: remaining.length, cloudConfigured: true };
+}
+
+export async function pushRiderLocationToCloud(orderId, coords, status = null) {
+  const localUpdated = updateRiderLocation(orderId, coords, status);
+  const payload = localUpdated || {
+    orderId,
+    riderCoords: { lat: coords.lat, lng: coords.lng },
+    ...(status ? { status } : {})
+  };
+
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    const queue = getOutbox();
+    queue.push(payload);
+    saveOutbox(queue);
+    return { ok: false, queued: true, cloudConfigured: true };
+  }
+
+  const res = await syncDeliveryToCloud(payload);
+  if (!res.ok && res.cloudConfigured !== false) {
+    const queue = getOutbox();
+    queue.push(payload);
+    saveOutbox(queue);
+    return { ok: false, queued: true, cloudConfigured: true };
+  }
+
+  if (res.ok) {
+    await flushGpsOutbox();
+  }
+  return res;
 }
 
 export function createDemoDelivery() {

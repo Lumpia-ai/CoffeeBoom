@@ -27,6 +27,7 @@ import {
   getDeliveries,
   getDeliveryByOrderId,
   getLatestDelivery,
+  fetchDeliveryFromCloud,
   createDemoDelivery,
   updateRiderLocation,
   subscribeToDeliveryUpdates
@@ -45,9 +46,14 @@ export default function BuyerTrackingPage({ initialOrderId = null, onBackToPos =
   const simIndexRef = useRef(0);
 
   const loadDelivery = useCallback(
-    (targetId = null) => {
+    async (targetId = null) => {
       const id = targetId || delivery?.orderId || initialOrderId;
       if (id) {
+        const cloud = await fetchDeliveryFromCloud(id);
+        if (cloud.found && cloud.delivery) {
+          setDelivery(cloud.delivery);
+          return;
+        }
         const found = getDeliveryByOrderId(id);
         if (found) {
           setDelivery(found);
@@ -59,13 +65,21 @@ export default function BuyerTrackingPage({ initialOrderId = null, onBackToPos =
     [delivery?.orderId, initialOrderId]
   );
 
-  // Subscribe to real-time updates from POS / Rider tab via BroadcastChannel & storage events
+  // Subscribe to real-time updates (BroadcastChannel + visibility-aware 4s cloud polling)
   useEffect(() => {
+    loadDelivery();
     const unsub = subscribeToDeliveryUpdates(() => loadDelivery());
-    const poll = setInterval(() => loadDelivery(), 4000);
+    const poll = setInterval(() => {
+      if (!document.hidden) loadDelivery();
+    }, 4000);
+    const onVis = () => {
+      if (!document.hidden) loadDelivery();
+    };
+    document.addEventListener('visibilitychange', onVis);
     return () => {
       unsub();
       clearInterval(poll);
+      document.removeEventListener('visibilitychange', onVis);
     };
   }, [loadDelivery]);
 

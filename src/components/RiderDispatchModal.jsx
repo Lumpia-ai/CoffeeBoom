@@ -5,7 +5,8 @@ import {
   DELIVERY_STATUSES,
   getDeliveryByOrderId,
   upsertDelivery,
-  updateRiderLocation
+  syncDeliveryToCloud,
+  pushRiderLocationToCloud
 } from '../utils/deliveryStore';
 import DeliveryMap from './DeliveryMap';
 
@@ -29,6 +30,7 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
   const [isGpsLive, setIsGpsLive] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [copiedRider, setCopiedRider] = useState(false);
   const watchIdRef = useRef(null);
 
   useEffect(() => {
@@ -42,7 +44,7 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
   if (!order) return null;
 
   const saveDispatch = (nextCoords = riderCoords, nextStatus = status, nextDest = destCoords) => {
-    upsertDelivery({
+    const payload = {
       orderId: order.id,
       queueNumber: order.queueNumber || '01',
       customerName: order.customerName || 'Walk-in / Delivery Buyer',
@@ -56,7 +58,9 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
       items: order.items || [],
       total: order.total || 0,
       trail: existing?.trail || [{ lat: STORE_COORDS.lat, lng: STORE_COORDS.lng, ts: Date.now() }]
-    });
+    };
+    upsertDelivery(payload);
+    syncDeliveryToCloud(payload);
   };
 
   const handleToggleGps = () => {
@@ -82,7 +86,7 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
       (pos) => {
         const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setRiderCoords(coords);
-        updateRiderLocation(order.id, coords, status);
+        pushRiderLocationToCloud(order.id, coords, status);
       },
       (err) => {
         setGpsError(err.message || 'Unable to read GPS location.');
@@ -93,12 +97,20 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
   };
 
   const trackingUrl = `${window.location.origin}/track/${encodeURIComponent(order.id)}`;
+  const riderUrl = `${window.location.origin}/rider/${encodeURIComponent(order.id)}`;
 
   const handleCopyLink = () => {
     saveDispatch();
     navigator.clipboard?.writeText(trackingUrl).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleCopyRiderLink = () => {
+    saveDispatch();
+    navigator.clipboard?.writeText(riderUrl).catch(() => {});
+    setCopiedRider(true);
+    setTimeout(() => setCopiedRider(false), 2000);
   };
 
   const handleOpenBuyerView = () => {
@@ -217,6 +229,36 @@ export default function RiderDispatchModal({ order, onClose, onOpenBuyerPage }) 
               }}
               heightClass="h-[240px]"
             />
+          </div>
+
+          {/* Rider GPS Broadcaster Link (Send to Rider's Phone) */}
+          <div className="bg-emerald-50/70 rounded-2xl p-3 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <span className="text-[10px] font-extrabold uppercase text-emerald-800 block">
+                Rider Phone GPS Link (Send to Rider)
+              </span>
+              <span className="text-xs font-mono text-emerald-950 truncate block">{riderUrl}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyRiderLink}
+                className="px-3 py-2 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center gap-1.5"
+              >
+                {copiedRider ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedRider ? 'Copied!' : 'Copy Rider Link'}</span>
+              </button>
+              <a
+                href={riderUrl}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => saveDispatch()}
+                className="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <Bike className="w-3.5 h-3.5" />
+                <span>Open</span>
+              </a>
+            </div>
           </div>
 
           {/* Buyer Tracking Link */}
